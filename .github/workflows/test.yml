@@ -1,0 +1,59 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+    inputs:
+      formulae:
+        description: Name of an artifact with formulae to test in place of the committed ones
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Install (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel, ubuntu-latest, ubuntu-24.04-arm]
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+    steps:
+      # Also taps this repository, at the commit that is being tested.
+      - name: Set up Homebrew
+        id: homebrew
+        uses: Homebrew/actions/setup-homebrew@adc387859055a3361ce97cd8b835d79563269a3f # 2026.12.21.1
+        with:
+          token: ${{ github.token }}
+
+      - name: Download the updated formulae
+        if: inputs.formulae
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ inputs.formulae }}
+          path: updated
+
+      - name: Install and test every formula
+        shell: bash
+        env:
+          TAP: ${{ steps.homebrew.outputs.tap-name }}
+        run: |
+          tap_path=$(brew --repository "$TAP")
+          if [[ -d updated ]]; then cp updated/*.rb "$tap_path/Formula/"; fi
+          brew trust "$TAP"
+          for file in "$tap_path"/Formula/*.rb; do
+            formula="$TAP/$(basename "$file" .rb)"
+            echo "::group::$formula"
+            brew style --formula "$formula"
+            brew audit --formula "$formula"
+            brew install --formula "$formula"
+            brew test "$formula"
+            echo "::endgroup::"
+          done

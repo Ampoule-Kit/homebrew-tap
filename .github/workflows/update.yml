@@ -1,0 +1,83 @@
+# Looks for new ampul and Nelix releases, tests them on every platform, and commits them to main.
+name: Update
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+concurrency: update
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Look for new releases
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      changed: ${{ steps.update.outputs.changed }}
+      summary: ${{ steps.update.outputs.summary }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Update the formulae
+        id: update
+        shell: bash # stops if the script fails, also in a pipe
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          scripts/update-formulae.rb | tee summary.txt
+          if git diff --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git diff
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            { echo "summary<<END"; grep -v 'is up to date$' summary.txt; echo END; } >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/upload-artifact@v7
+        if: steps.update.outputs.changed == 'true'
+        with:
+          name: formulae
+          path: Formula/*.rb
+          if-no-files-found: error
+
+  test:
+    name: Test
+    needs: check
+    if: needs.check.outputs.changed == 'true'
+    uses: ./.github/workflows/test.yml
+    with:
+      formulae: formulae
+
+  publish:
+    name: Commit
+    needs: [check, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: formulae
+          path: Formula
+
+      - name: Commit and push
+        env:
+          SUMMARY: ${{ needs.check.outputs.summary }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add Formula
+          git commit -m "Update formulae" -m "$SUMMARY"
+          git push origin HEAD:main
