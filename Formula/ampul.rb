@@ -10,23 +10,23 @@ class Ampul < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/Ampoule-Kit/ampul/releases/download/v5.0.0/ampul-5.0.0-macos-arm64.tar.xz"
-      sha256 "15640d6a0deafba09d207868ba33befc3deec958774859e38dbbf6fda5cb8eea"
+      url "https://github.com/Ampoule-Kit/ampul/releases/download/v5.0.1/ampul-5.0.1-macos-arm64.tar.xz"
+      sha256 "7203366bb3208d4d9d38a44c27a9507aaceac79e69f16e47712275be86bc1d3d"
     end
     on_intel do
-      url "https://github.com/Ampoule-Kit/ampul/releases/download/v5.0.0/ampul-5.0.0-macos-x64.tar.xz"
-      sha256 "4951322c44827c7c147c3e22933e84b04583edd440a5121adf3d5a00b04bcfc8"
+      url "https://github.com/Ampoule-Kit/ampul/releases/download/v5.0.1/ampul-5.0.1-macos-x64.tar.xz"
+      sha256 "8cc36d36f339339ced26611410dd25e6071c3c60ef913986fb81b0352a122b02"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/Ampoule-Kit/ampul/releases/download/v5.0.0/ampul-5.0.0-linux-arm64.tar.xz"
-      sha256 "39659d67753e2aa70b8f4698961bb04d8c4f911b16e147916facb67471f5d57b"
+      url "https://github.com/Ampoule-Kit/ampul/releases/download/v5.0.1/ampul-5.0.1-linux-arm64.tar.xz"
+      sha256 "7b8f1113efda34c5004ec0418aed71c76348c199a1ab0fbd8ef2e25b479355e5"
     end
     on_intel do
-      url "https://github.com/Ampoule-Kit/ampul/releases/download/v5.0.0/ampul-5.0.0-linux-x64.tar.xz"
-      sha256 "80d80a2a8a5cf29bc1dae72ddd46e7e32f266a0f2e172e57977aa5cdcaa9ffb9"
+      url "https://github.com/Ampoule-Kit/ampul/releases/download/v5.0.1/ampul-5.0.1-linux-x64.tar.xz"
+      sha256 "ea838cf8882c4021daea2a031bb712c65d6f39157b0d786f16b2cee1fbe16361"
     end
   end
 
